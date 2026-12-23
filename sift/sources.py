@@ -218,6 +218,16 @@ def threatfox(ioc, key, http):
     return parse_threatfox(ioc, r)
 
 
+def _ip_port_is(row, ip):
+    """True when a ThreatFox "ip:port" value is this ip. For IPv6 ("[v6]:port" or "v6:port") a prefix test
+    is wrong: 2001:db8::5 is a prefix of 2001:db8::5:1234, a different address."""
+    if ":" not in ip:
+        return row.startswith(ip + ":")
+    if row.startswith("["):
+        return row[1:].split("]", 1)[0] == ip
+    return row.rsplit(":", 1)[0] == ip
+
+
 def parse_threatfox(ioc, r):
     status = r.get("query_status")
     if status in ("no_result", "no_results", "illegal_hash", "illegal_search_term"):
@@ -227,7 +237,7 @@ def parse_threatfox(ioc, r):
     # ThreatFox stores IPs as "ip:port" and its search is not exact, so keep only true matches.
     v = ioc["value"].lower()
     rows = [d for d in r["data"] if ioc["type"] in ("md5", "sha1", "sha256")
-            or str(d.get("ioc", "")).lower() in (v, v.rstrip("/")) or str(d.get("ioc", "")).lower().startswith(v + ":")]
+            or str(d.get("ioc", "")).lower() in (v, v.rstrip("/")) or _ip_port_is(str(d.get("ioc", "")).lower(), v)]
     if not rows:
         return finding("ThreatFox", None, "not listed")
     top = max(rows, key=lambda d: int(d.get("confidence_level") or 0))
