@@ -93,10 +93,12 @@ hashes, and the harmless EICAR antivirus test file.
 
 ## How it decides
 
-- **Extraction** refangs `hxxp`, `[.]`, `(.)`, `[dot]`, `[@]` and similar, then finds IPv4 addresses, domains,
-  URLs, emails and MD5/SHA-1/SHA-256 hashes. The host of each URL and email is also checked as a domain or IP on
+- **Extraction** refangs `hxxp`, `[.]`, `(.)`, `[dot]`, `[@]` and similar, then finds IPv4 and IPv6 addresses,
+  domains, URLs, emails and MD5/SHA-1/SHA-256 hashes. The host of each URL and email is also checked as a domain or IP on
   its own, because a domain is often known-bad before the exact URL is. File names like `invoice.pdf.exe` and
-  Windows `DOMAIN\user` names are not mistaken for domains.
+  Windows `DOMAIN\user` names are not mistaken for domains. IPv6 candidates are validated with `ipaddress`, so
+  times (`10:00:01`) and MAC addresses are not mistaken for addresses. An IPv4-mapped address (`::ffff:1.2.3.4`)
+  is looked up as its IPv4 address.
 - **Internal addresses** (private, loopback, link-local, multicast) are never sent to any source: they would leak
   your network layout and return nothing useful.
 - **Scoring:** each source turns its answer into a 0-100 malice score, or *no data*
@@ -136,7 +138,6 @@ CI runs them on Linux and Windows with Python 3.10 to 3.13.
 
 ## Limitations
 
-- IPv6 addresses are not extracted yet.
 - Email addresses are listed but not looked up; for phishing, check the sender domain (which Sift does check) and
   the message headers.
 - Free tiers are slow on purpose: VirusTotal allows 4 lookups a minute, so Sift waits 15 s between them. A big

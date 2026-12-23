@@ -55,6 +55,8 @@ verdict uses the highest score (see the README). These are the exact rules in `s
   family, so even low-confidence entries deserve a look.
 - ThreatFox stores IPs as `ip:port` and its search is not exact, so Sift keeps only results whose IOC is the IP
   itself or `ip:<port>`. Without this check, `1.2.3.4` would match `1.2.3.45`.
+  For IPv6 a prefix test would also be wrong (`2001:db8::5` is a prefix of `2001:db8::5:1234`), so Sift
+  compares the address part of `[v6]:port` or `v6:port` exactly.
 
 ## MalwareBazaar (abuse.ch)
 

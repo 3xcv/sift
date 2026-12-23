@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 (2026-12-24)
+
+- **IPv6 indicators are extracted** from free text and from URL hosts (`http://[2001:db8::1]/`), validated with
+  `ipaddress` and written compressed. Times like `10:00:01`, MAC addresses and `std::vector` are not mistaken
+  for addresses. An IPv4-mapped address is looked up as its IPv4 address. The RFC 3849 documentation prefix
+  counts as public for demos, like RFC 5737.
+- **Fix: ThreatFox IPv6 matches are exact.** The `ip:port` prefix test would have matched a different IPv6
+  address.
+
 ## 1.0.0 (2026-12-22)
 
 - IOC extraction from free text: IPv4, domains, URLs, email addresses, MD5/SHA-1/SHA-256. Refangs `hxxp`, `[.]`,
