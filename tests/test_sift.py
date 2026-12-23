@@ -51,6 +51,13 @@ class Extract(unittest.TestCase):
         self.assertEqual(scopes, {"10.1.2.3": "private", "192.168.0.5": "private", "127.0.0.1": "loopback",
                                   "8.8.8.8": "public", "224.0.0.1": "reserved"})
 
+    def test_ipv6_addresses(self):
+        found = extract("from 2001:DB8:0:0::bad:1 at 10:00:01, MAC 00:1a:2b:3c:4d:5e, std::vector, a :: b, "
+                                "url hxxp://[2001:db8::66]:8080/x, fd12::9, ::ffff:203.0.113.7, 2606:4700:4700::1111")
+        ips = {i["value"]: i["scope"] for i in found if i["type"] == "ip"}
+        self.assertEqual(ips, {"2001:db8::bad:1": "public", "2001:db8::66": "public", "fd12::9": "private",
+                               "203.0.113.7": "public", "2606:4700:4700::1111": "public"})
+
     def test_invalid_ip_not_extracted(self):
         self.assertEqual(types("version 999.1.1.1"), [])
 
@@ -98,6 +105,13 @@ class Parsers(unittest.TestCase):
         self.assertEqual(hit["score"], 100)
         low = {"query_status": "ok", "data": [{"ioc": "203.0.113.45:443", "confidence_level": 25}]}
         self.assertEqual(sources.parse_threatfox(IP, low)["score"], 60)  # a listing is never weaker than 60
+
+    def test_threatfox_ipv6_port_is_not_a_prefix_match(self):
+        v6 = {"type": "ip", "value": "2001:db8::5", "scope": "public"}
+        rows = lambda *iocs: {"query_status": "ok", "data": [{"ioc": i, "confidence_level": 90} for i in iocs]}
+        self.assertIsNone(sources.parse_threatfox(v6, rows("2001:db8::5:1234:443"))["score"])
+        self.assertEqual(sources.parse_threatfox(v6, rows("[2001:db8::5]:443"))["score"], 90)
+        self.assertEqual(sources.parse_threatfox(v6, rows("2001:db8::5:8443"))["score"], 90)
 
     def test_malwarebazaar(self):
         self.assertIsNone(sources.parse_malwarebazaar(SHA, {"query_status": "hash_not_found"})["score"])
