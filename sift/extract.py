@@ -7,6 +7,8 @@ import urllib.parse
 URL_RE = re.compile(r"\b(?:https?|ftp)://[^\s<>\"'`]+", re.I)
 EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b")
 IPV4_RE = re.compile(r"\b(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}\b")
+# Candidate IPv6 text; ipaddress then decides. That rejects times (10:00:01) and MAC addresses (6 groups, no ::).
+IPV6_RE = re.compile(r"(?<![\w:.])(?:[0-9A-Fa-f]{0,4}:){2,7}(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}|[0-9A-Fa-f]{0,4})(?![\w:])")
 HASH_RE = re.compile(r"\b(?:[a-fA-F0-9]{64}|[a-fA-F0-9]{40}|[a-fA-F0-9]{32})\b")
 DOMAIN_RE = re.compile(r"(?<![\\\w@.-])(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,24}\b")
 
@@ -16,7 +18,8 @@ NOT_TLDS = {"exe", "dll", "ps1", "bat", "cmd", "vbs", "js", "jar", "zip", "rar",
             "iso", "img", "msi", "tmp", "dat", "bin", "png", "jpg", "jpeg", "gif", "eml", "hta", "scr", "sys"}
 
 HASH_TYPES = {32: "md5", 40: "sha1", 64: "sha256"}
-DOC_NETS = [ipaddress.ip_network(n) for n in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24")]  # RFC 5737
+DOC_NETS = [ipaddress.ip_network(n) for n in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24",  # RFC 5737
+                                               "2001:db8::/32")]  # RFC 3849
 
 
 def refang(text: str) -> str:
@@ -51,6 +54,18 @@ def ip_scope(ip: str) -> str:
     return "public"
 
 
+def ipv6(text: str):
+    """The address in text, compressed (2001:DB8:0::1 -> 2001:db8::1), or None if text is not IPv6.
+    An IPv4-mapped address (::ffff:203.0.113.7) gives the IPv4 address: that is what intel sources know."""
+    if not any(c in "0123456789abcdefABCDEF" for c in text):
+        return None  # a bare "::" in prose is not an indicator
+    try:
+        addr = ipaddress.IPv6Address(text)
+    except ValueError:
+        return None
+    return str(addr.ipv4_mapped) if addr.ipv4_mapped else addr.compressed
+
+
 def _clean_url(url: str) -> str:
     return url.rstrip(".,;:!?)]}>'\"")
 
@@ -72,6 +87,8 @@ def extract(text: str) -> list[dict]:
         host = host.lower().rstrip(".")
         if IPV4_RE.fullmatch(host):
             add("ip", host, ip_scope(host))
+        elif v6 := ipv6(host):
+            add("ip", v6, ip_scope(v6))
         elif DOMAIN_RE.fullmatch(host):
             add("domain", host)
 
@@ -89,6 +106,10 @@ def extract(text: str) -> list[dict]:
     def free(m):
         return not any(a <= m.start() < b for a, b in taken)
 
+    for m in IPV6_RE.finditer(text):  # before IPv4, so ::ffff:203.0.113.5 is one indicator, not two
+        if free(m) and (v6 := ipv6(m.group())):
+            add("ip", v6, ip_scope(v6))
+            taken.append(m.span())
     for m in IPV4_RE.finditer(text):
         if free(m):
             add("ip", m.group(), ip_scope(m.group()))
