@@ -1,9 +1,25 @@
-# Sift: IOC extraction and threat-intel enrichment for SOC triage
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,100:2ea44f&height=180&section=header&text=Sift&fontSize=56&fontColor=ffffff&fontAlignY=34&desc=IOC%20extraction%20and%20threat-intel%20enrichment%20for%20SOC%20triage&descAlignY=56&descSize=17" alt="Sift: IOC extraction and threat-intel enrichment for SOC triage" width="100%"/>
+</p>
 
-[![tests](https://github.com/3xcv/sift/actions/workflows/tests.yml/badge.svg)](https://github.com/3xcv/sift/actions/workflows/tests.yml)
-![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
-![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
-![License: MIT](https://img.shields.io/badge/license-MIT-yellow)
+<p align="center">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=19&pause=1200&color=2EA44F&center=true&vCenter=true&width=640&lines=IOC%20extraction%20from%20any%20alert%20text;5%20threat-intel%20sources%2C%20one%20verdict;Defanged%20ticket%20notes%20in%20seconds" alt="IOC extraction from any alert text · 5 threat-intel sources, one verdict · Defanged ticket notes in seconds"/>
+</p>
+
+<p align="center">
+  <a href="https://github.com/3xcv/sift/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/3xcv/sift/tests.yml?branch=main&style=for-the-badge&label=tests&labelColor=0d1117" alt="tests"/></a>
+  <a href="https://github.com/3xcv/sift/releases/latest"><img src="https://img.shields.io/github/v/release/3xcv/sift?style=for-the-badge&labelColor=0d1117&color=00d4ff" alt="latest release"/></a>
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&labelColor=0d1117" alt="Python: 3.10+"/>
+  <img src="https://img.shields.io/badge/Dependencies-none-2ea44f?style=for-the-badge&labelColor=0d1117" alt="Dependencies: none"/>
+  <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge&labelColor=0d1117" alt="License: MIT"/>
+</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Sources-AbuseIPDB%20%C2%B7%20VT%20%C2%B7%20URLhaus%20%C2%B7%20ThreatFox%20%C2%B7%20MalwareBazaar-0f3460?style=for-the-badge&labelColor=0d1117" alt="Sources: AbuseIPDB · VT · URLhaus · ThreatFox · MalwareBazaar"/>
+</p>
+
+<p align="center"><a href="#quick-start">Quick start</a> · <a href="#real-use">Real use</a> · <a href="#how-it-decides">How it decides</a> · <a href="#safety-of-the-tool-itself">Safety of the tool itself</a> · <a href="#tests">Tests</a> · <a href="#limitations">Limitations</a></p>
+
+---
 
 Sift handles the first step of almost every SOC alert: **"are these IPs, domains, URLs and hashes known to be
 bad?"** You paste in the alert text as it is, defanged or not. Sift pulls out every indicator, checks it against
