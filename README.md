@@ -21,6 +21,8 @@
 
 ---
 
+<p align="center"><img src="docs/demo.gif" alt="Sift triaging an EDR alert: indicators extracted, enriched and scored" width="100%"/></p>
+
 Sift handles the first step of almost every SOC alert: **"are these IPs, domains, URLs and hashes known to be
 bad?"** You paste in the alert text as it is, defanged or not. Sift pulls out every indicator, checks it against
 five free threat-intel sources, scores it, gives a verdict and a next action, and writes a defanged note you can
